@@ -46,7 +46,18 @@ export function createApplication(options: {
   app.use(cors({ origin, credentials: true, methods: ["GET", "POST"] }));
   app.use(cookieParser());
   app.use(compression());
-  app.use("/api", express.json({ limit: "64kb" }), (req, res, next) => {
+  app.use(
+    "/api",
+    rateLimit({
+      windowMs: 60_000,
+      limit: 120,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      message: { message: "Too many requests. Please try again shortly." },
+    }),
+  );
+  // API clients send plain JSON; reject compressed bodies before decoding them.
+  app.use("/api", express.json({ limit: "64kb", inflate: false }), (req, res, next) => {
     let clientID: string | undefined;
     try {
       const payload = jwt.verify(req.cookies.auth_token ?? "", secret);
@@ -72,16 +83,6 @@ export function createApplication(options: {
     req.clientID = clientID;
     next();
   });
-  app.use(
-    "/api",
-    rateLimit({
-      windowMs: 60_000,
-      limit: 120,
-      standardHeaders: "draft-8",
-      legacyHeaders: false,
-      message: { message: "Too many requests. Please try again shortly." },
-    }),
-  );
   app.get("/api/session", (_req, res) =>
     res.json({ protocol: 2, maxFileBytes: 5 * 1024 * 1024 }),
   );
