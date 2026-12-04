@@ -220,7 +220,7 @@ function getChange(
   const volatilityPercent = (currentStock.volatility / 100) * 0.05;
   const volumeModifier = currentStock.volume / 100;
 
-  let percentChange = 0;
+  let percentChange: number;
 
   // Earnings day
   if (earningsSurprise !== null) {
@@ -373,7 +373,7 @@ export function simulateNextWeek(
 
   for (let i = 0; i < DAYS_IN_WEEK; i++) {
     let isEarningsDay = false;
-    let trend = "";
+    let trend: string;
 
     let todaySurprise: number | null = null;
 
