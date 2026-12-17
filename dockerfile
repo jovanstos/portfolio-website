@@ -1,6 +1,6 @@
 # ── Stage 1: heavy system deps (Python, LLVM) ──────────────────────────────
 # This layer is cached. It only reruns when the apt/pip installs change.
-FROM node:26.12.1-trixie AS base
+FROM node:26.15.1-trixie AS base
 WORKDIR /app
 RUN apt-get update && apt-get install -y \
     clang \
@@ -29,7 +29,7 @@ RUN npm ci
 FROM deps AS development
 COPY . .
 EXPOSE 5174 3000
-CMD ["sh", "-c", "npm run dev & npm run dev-server"]
+CMD ["sh", "-c", "npm run dev -- --host 0.0.0.0 & npm run dev-server"]
 
 # ── Stage 4: build the frontend + backend ──────────────────────────────────
 FROM deps AS builder

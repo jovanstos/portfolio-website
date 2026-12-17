@@ -29,11 +29,11 @@ The Express server serves the production frontend, REST APIs, and Socket.IO. Pos
 | Backend  | Express, Socket.IO, anonymous JWT cookies, Nodemailer, Sharp |
 | Database | PostgreSQL                                                   |
 | Demos    | Web Crypto, Web Workers, locally bundled Monaco, MediaPipe   |
-| Runtime  | Node.js 26.12.1, Python/LLVM, Docker                         |
+| Runtime  | Node.js 26.15.1, Python/LLVM, Docker                         |
 
 ## Local setup
 
-Use Node.js **26.12.1** (`nvm use`) and npm **12.2.1**, with the committed lockfile and `.npmrc`. Node 26 is the Current release line as of October 22, 2026. Native development also needs Python/LLVM and `pip install -r python/requirements.txt`; Docker installs these dependencies in an isolated Python virtual environment.
+Use Node.js **26.15.1** (`nvm use`) and npm **12.2.1**, with the committed lockfile and `.npmrc`. Native development also needs Python/LLVM and `pip install -r python/requirements.txt`; Docker installs these dependencies in an isolated Python virtual environment.
 
 All direct JavaScript packages were checked against the npm `latest` tags on October 22, 2026. Builds use TypeScript 7.0.2. The private `tools/eslint-config` workspace uses TypeScript 6.0.3 because the latest `typescript-eslint` parser does not support TypeScript 7 yet. Its dependencies are development-only. The deprecated `rolldown-vite` alias was replaced with Vite 8, and `tsx watch` replaces Nodemon.
 
@@ -70,7 +70,7 @@ Open `http://localhost:5174`. Vite proxies both `/api` and `/socket.io`; **both 
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-This uses `.env`, exposes ports 5174/3000, and mounts the source for hot reload. Use a database hostname reachable from the container: `localhost` means the container itself, not the host. Docker Desktop commonly supports `host.docker.internal` for a host database.
+This uses `.env`, publishes Vite on localhost only (5174) and the API on port 3000, and mounts the source for hot reload. Use a database hostname reachable from the container: `localhost` means the container itself, not the host. Docker Desktop commonly supports `host.docker.internal` for a host database.
 
 Camera, clipboard, and Web Crypto features require a secure browser context. Localhost is suitable for desktop development; testing from a phone via a plain HTTP LAN address is not. Use an HTTPS development endpoint for real device-to-device testing.
 
@@ -92,7 +92,7 @@ For the October 2026 security update, rebuild and recreate the running applicati
 git pull --ff-only
 docker compose build --pull
 docker compose up -d --force-recreate app
-docker compose exec app node --version  # must report v26.12.1
+docker compose exec app node --version  # must report v26.15.1
 docker compose exec app python3 python/verify_runtime.py
 ```
 

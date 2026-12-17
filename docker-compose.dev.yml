@@ -11,7 +11,7 @@ services:
       - /app/node_modules
       - /app/tools/eslint-config/node_modules
     ports:
-      - "5174:5174"
+      - "127.0.0.1:5174:5174"
       - "3000:3000"
     environment:
       NODE_ENV: development
